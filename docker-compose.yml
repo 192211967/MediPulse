@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: medipulse-backend
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      APP_NAME: MediPulse
+      MONGODB_URI: ${MONGODB_URI:-mongodb+srv://avi123:1234@pract.zhhciwk.mongodb.net/medicinereminder?retryWrites=true&w=majority}
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-medicinereminder}
+      JWT_SECRET: ${JWT_SECRET:-medicinereminder_secret_key_for_jwt_token_generation_and_validation}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      MAIL_USERNAME: ${MAIL_USERNAME:-your_email@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-your_app_password}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-your_twilio_sid}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-your_twilio_token}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER:-your_twilio_phone}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_BASE_URL: /api
+    container_name: medipulse-frontend
+    depends_on:
+      - backend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
